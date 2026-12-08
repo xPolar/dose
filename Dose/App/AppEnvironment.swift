@@ -135,10 +135,10 @@ final class AppEnvironment {
         refreshSystemSurfaces()
     }
 
-    func refreshSurfaces() {
+    func refreshSurfaces() async {
         let since = AppClock.now().addingTimeInterval(-48 * 3600)
         let entries = (try? container.mainContext.fetch(FetchDescriptor<DoseEntry>(predicate: #Predicate { $0.takenAt > since }, sortBy: [SortDescriptor(\.takenAt)]))) ?? []
-        SystemSurfaces.publish(curves: curves(for: entries), now: AppClock.now())
+        await SystemSurfaces.publish(curves: curves(for: entries), now: AppClock.now())
     }
 
     func refreshSystemSurfaces() {
@@ -147,7 +147,8 @@ final class AppEnvironment {
         let since = AppClock.now().addingTimeInterval(-48 * 3600)
         let entries = (try? ctx.fetch(FetchDescriptor<DoseEntry>(predicate: #Predicate { $0.takenAt > since }, sortBy: [SortDescriptor(\.takenAt)]))) ?? []
         let curves = curves(for: entries)
-        SystemSurfaces.publish(curves: curves, now: AppClock.now())
+        let now = AppClock.now()
+        Task { await SystemSurfaces.publish(curves: curves, now: now) }
         let routines = (try? ctx.fetch(FetchDescriptor<Routine>())) ?? []
         Notifications.reschedule(routines: routines)
     }

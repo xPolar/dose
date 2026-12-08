@@ -174,6 +174,30 @@ struct DoseCurve: Hashable, Identifiable {
         return .clear
     }
 
+    func nextPhaseChange(after now: Date) -> Date? {
+        switch phase(at: now) {
+        case .scheduled: return takenAt
+        case .onset: return onsetAt
+        case .comeup: return peakStartAt
+        case .peak: return wearOffAt
+        case .wearingOff: return effectEndAt
+        case .lingering:
+            let floor = plasmaPeak.amount * 0.25
+            let limit = takenAt.addingTimeInterval(7 * 24 * 3600)
+            guard let coarse = sequence(first: now.addingTimeInterval(600), next: { $0.addingTimeInterval(600) })
+                .prefix(while: { $0 < limit })
+                .first(where: { amount(at: $0) <= floor }) else { return limit }
+            var lo = max(coarse.addingTimeInterval(-600), now)
+            var hi = coarse
+            while hi.timeIntervalSince(lo) > 1 {
+                let mid = lo.addingTimeInterval(hi.timeIntervalSince(lo) / 2)
+                if amount(at: mid) > floor { lo = mid } else { hi = mid }
+            }
+            return hi
+        case .clear: return nil
+        }
+    }
+
     func isActive(at now: Date) -> Bool {
         let p = phase(at: now)
         return p != .clear && p != .scheduled

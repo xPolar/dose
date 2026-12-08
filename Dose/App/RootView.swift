@@ -66,7 +66,7 @@ struct RootView: View {
         .task {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(60))
-                if scenePhase == .active { env.refreshSurfaces() }
+                if scenePhase == .active { await env.refreshSurfaces() }
             }
         }
     }
@@ -145,7 +145,14 @@ struct ActivityPreviewScreen: View {
             LinearGradient(colors: [Color(red: 0.16, green: 0.13, blue: 0.11), Color(red: 0.05, green: 0.05, blue: 0.06)], startPoint: .top, endPoint: .bottom).ignoresSafeArea()
             if let lead = curves.filter({ $0.product?.name == "Adderall XR" && Calendar.current.isDate($0.takenAt, inSameDayAs: now) }).first ?? SystemSurfaces.lead(curves, now: now) {
                 let (attrs, state) = LiveActivities.content(lead: lead, curves: [lead], now: now)
-                ScrollView { ActivityPreviewBoard(attributes: attrs, state: state, now: now).padding(.top, 40) }
+                let shift = Date().timeIntervalSince(now)
+                let live = DoseActivityAttributes(title: attrs.title, code: attrs.code, doseLabel: attrs.doseLabel, takenAt: attrs.takenAt.addingTimeInterval(shift))
+                let liveState = DoseActivityAttributes.ContentState(
+                    phase: state.phase, phaseLabel: state.phaseLabel, nextLabel: state.nextLabel, nextAt: state.nextAt?.addingTimeInterval(shift),
+                    nextIcon: state.nextIcon, endAt: state.endAt.addingTimeInterval(shift), mgInBody: state.mgInBody, effect: state.effect,
+                    updatedAt: state.updatedAt.addingTimeInterval(shift), curve: state.curve, curveStart: state.curveStart.addingTimeInterval(shift), curveEnd: state.curveEnd.addingTimeInterval(shift)
+                )
+                ScrollView { ActivityPreviewBoard(attributes: live, state: liveState, stale: ProcessInfo.processInfo.arguments.contains("-stale")).padding(.top, 40) }
             }
         }
     }

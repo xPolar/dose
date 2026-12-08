@@ -151,6 +151,28 @@ struct PKTests {
         #expect(xr.phase(at: t0.addingTimeInterval(72 * 3600)) == .clear)
     }
 
+    @Test func nextPhaseChangeIsTheBoundaryWherePhaseFlips() {
+        let xr = curve("Amphetamine", "Adderall XR", 20)
+        #expect(xr.nextPhaseChange(after: t0.addingTimeInterval(-60)) == t0)
+        #expect(xr.nextPhaseChange(after: t0.addingTimeInterval(60)) == xr.onsetAt)
+        #expect(xr.nextPhaseChange(after: xr.onsetAt.addingTimeInterval(1)) == xr.peakStartAt)
+        #expect(xr.nextPhaseChange(after: xr.peakAt) == xr.wearOffAt)
+        #expect(xr.nextPhaseChange(after: xr.wearOffAt.addingTimeInterval(60)) == xr.effectEndAt)
+        #expect(xr.nextPhaseChange(after: t0.addingTimeInterval(72 * 3600)) == nil)
+        var t = t0
+        while t < t0.addingTimeInterval(48 * 3600) {
+            let phase = xr.phase(at: t)
+            if let next = xr.nextPhaseChange(after: t) {
+                #expect(next > t)
+                #expect(xr.phase(at: next.addingTimeInterval(-1)) == phase)
+                #expect(xr.phase(at: next) != phase)
+            } else {
+                #expect(phase == .clear)
+            }
+            t = t.addingTimeInterval(20 * 60)
+        }
+    }
+
     @Test func amountScalesLinearlyWithDose() {
         let a = curve("Amphetamine", "Adderall", 10)
         let b = curve("Amphetamine", "Adderall", 7.5)

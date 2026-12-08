@@ -22,10 +22,8 @@ struct DoseApp: App {
         }
         #if os(iOS)
         .backgroundTask(.appRefresh(BackgroundRefresh.id)) {
-            await MainActor.run {
-                env.refreshSurfaces()
-                BackgroundRefresh.schedule()
-            }
+            await env.refreshSurfaces()
+            BackgroundRefresh.schedule()
         }
         #endif
         #if os(macOS)

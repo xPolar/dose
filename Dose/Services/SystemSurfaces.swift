@@ -42,12 +42,12 @@ enum SystemSurfaces {
     }
 
     @MainActor
-    static func publish(curves: [DoseCurve], now: Date) {
+    static func publish(curves: [DoseCurve], now: Date) async {
         let snap = snapshot(curves: curves, now: now)
         #if os(iOS)
         if let snap { snap.save() } else if let url = WidgetSnapshot.url { try? FileManager.default.removeItem(at: url) }
         WidgetCenter.shared.reloadAllTimelines()
-        LiveActivities.sync(lead: lead(curves, now: now), curves: curves, now: now)
+        await LiveActivities.sync(lead: lead(curves, now: now), curves: curves, now: now)
         #endif
     }
 }
@@ -84,22 +84,32 @@ enum LiveActivities {
         return (attrs, state)
     }
 
-    static func sync(lead: DoseCurve?, curves: [DoseCurve], now: Date) {
+    static func sync(lead: DoseCurve?, curves: [DoseCurve], now: Date) async {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
-        let existing = Activity<DoseActivityAttributes>.activities
+        let existing = Activity<DoseActivityAttributes>.activities.map(\.id)
         guard let lead else {
-            for a in existing { Task { await a.end(nil, dismissalPolicy: .immediate) } }
+            await end(existing)
             return
         }
         let (attrs, state) = content(lead: lead, curves: curves, now: now)
-        let content = ActivityContent(state: state, staleDate: now.addingTimeInterval(20 * 60))
-        if let match = existing.first(where: { $0.attributes.takenAt == attrs.takenAt && $0.attributes.title == attrs.title }) {
-            Task { await match.update(content) }
-            for a in existing where a.id != match.id { Task { await a.end(nil, dismissalPolicy: .immediate) } }
+        let content = ActivityContent(state: state, staleDate: lead.nextPhaseChange(after: now))
+        if let match = Activity<DoseActivityAttributes>.activities.first(where: { $0.attributes.takenAt == attrs.takenAt && $0.attributes.title == attrs.title })?.id {
+            await update(match, content)
+            await end(existing.filter { $0 != match })
             return
         }
-        for a in existing { Task { await a.end(nil, dismissalPolicy: .immediate) } }
         _ = try? Activity.request(attributes: attrs, content: content)
+        await end(existing)
+    }
+
+    nonisolated private static func update(_ id: String, _ content: ActivityContent<DoseActivityAttributes.ContentState>) async {
+        await Activity<DoseActivityAttributes>.activities.first { $0.id == id }?.update(content)
+    }
+
+    nonisolated private static func end(_ ids: [String]) async {
+        for a in Activity<DoseActivityAttributes>.activities where ids.contains(a.id) {
+            await a.end(nil, dismissalPolicy: .immediate)
+        }
     }
 }
 #endif

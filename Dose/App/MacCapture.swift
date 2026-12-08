@@ -57,6 +57,12 @@ enum MacCapture {
             NavigationStack { SubstanceDetailView(substance: env.catalog.substance(named: "Amphetamine")!) }
         case "settings":
             SettingsView(lock: AppLock())
+        case "pen":
+            PenLoggerView()
+        case "carts":
+            CartsView()
+        case "body":
+            BodyProfileView()
         default:
             TodayView()
         }

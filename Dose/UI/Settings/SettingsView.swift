@@ -17,7 +17,17 @@ struct SettingsView: View {
     @Query(sort: \Preset.order) private var presets: [Preset]
     @Query(sort: \CustomSubstance.name) private var customs: [CustomSubstance]
     @Query private var entries: [DoseEntry]
+    @Query private var carts: [VapeCart]
     let lock: AppLock
+
+    private var bodySummary: String {
+        let b = env.personal.body
+        guard !b.isEmpty else { return "Not set" }
+        let us = env.personal.usUnits
+        let w = b.weightKg.map { us ? "\(Int(($0 / 0.45359237).rounded())) lb" : "\(Fmt.amount(($0 * 10).rounded() / 10)) kg" }
+        let h = b.heightCm.map { us ? "\(Int(($0 / 2.54).rounded())) in" : "\(Int($0.rounded())) cm" }
+        return [w, h, b.sex?.label].compactMap { $0 }.joined(separator: " · ")
+    }
 
     @State private var exportDoc: BackupDocument?
     @State private var exportName = "Dose Backup"
@@ -52,6 +62,42 @@ struct SettingsView: View {
                     }
                     row {
                         Text("Add presets from Quick Log → More options").font(.system(size: 12)).foregroundStyle(Palette.tertiary)
+                    }
+                }
+
+                group("Personalize", trailing: env.personal.body.isEmpty ? "defaults" : nil) {
+                    Button { env.sheet = .body } label: {
+                        row {
+                            Label("Body & tolerance", systemImage: "figure.stand").foregroundStyle(Palette.text)
+                            Spacer()
+                            Text(bodySummary).font(.mono(12)).foregroundStyle(Palette.secondary).lineLimit(1)
+                            Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)).foregroundStyle(Palette.tertiary)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                group("Weed pen", trailing: "\(carts.filter(\.isActive).count) in use") {
+                    Button { env.sheet = .pen } label: {
+                        row {
+                            Label("Pen logger", systemImage: "leaf").foregroundStyle(Palette.text)
+                            Spacer()
+                            Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)).foregroundStyle(Palette.tertiary)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    Button { env.sheet = .carts } label: {
+                        row {
+                            Label("Carts & calibration", systemImage: "checkmark.seal").foregroundStyle(Palette.text)
+                            Spacer()
+                            Text(env.personal.penOilMgPerPuff == nil ? "estimated" : "calibrated").font(.mono(12)).foregroundStyle(Palette.secondary)
+                            Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)).foregroundStyle(Palette.tertiary)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    row {
+                        Text("Log hits without unlocking: add Log Weed Pen Hit to an NFC automation or the Action Button in Shortcuts, or tap +1 on the Live Activity.")
+                            .font(.system(size: 12)).foregroundStyle(Palette.tertiary).fixedSize(horizontal: false, vertical: true)
                     }
                 }
 
@@ -181,14 +227,14 @@ struct SettingsView: View {
     }
 
     private func exportPlain() {
-        guard let file = try? Backup.snapshot(context: ctx), let data = try? Backup.encode(file) else { return }
+        guard let file = try? Backup.snapshot(context: ctx, personal: env.personal), let data = try? Backup.encode(file) else { return }
         exportDoc = BackupDocument(data: data)
         exportName = "Dose Backup \(stamp())"
         showExporter = true
     }
 
     private func exportEncrypted(_ pw: String) {
-        guard let file = try? Backup.snapshot(context: ctx), let data = try? Backup.encrypt(file, password: pw) else { return }
+        guard let file = try? Backup.snapshot(context: ctx, personal: env.personal), let data = try? Backup.encrypt(file, password: pw) else { return }
         exportDoc = BackupDocument(data: data)
         exportName = "Dose Backup \(stamp()) (encrypted)"
         showExporter = true
@@ -198,6 +244,7 @@ struct SettingsView: View {
         do {
             let file = try Backup.decode(data, password: password)
             try Backup.restore(file, into: ctx)
+            if let personal = file.personal { env.personal = personal }
             env.installCustomSubstances()
             env.refreshSystemSurfaces()
             message = "Restored \(file.doses.count) doses, \(file.routines.count) routines."

@@ -20,7 +20,7 @@ enum Palette {
     static func release(_ code: String) -> Color {
         switch code.uppercased() {
         case "", "IR": ir
-        case "PRODRUG": effect
+        case "PRODRUG", "PEN": effect
         default: xr
         }
     }

@@ -25,7 +25,7 @@ struct TodayView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     header(now: now)
-                    StatusCard(lead: lead, curves: curves, now: now)
+                    StatusCard(lead: lead, curves: curves, now: now, personal: env.personal)
                     let visible = curves.filter { $0.takenAt < window.1 && $0.clearAt > window.0 }
                     let names = substanceOrder(visible, lead: lead)
                     let focused = focus.flatMap { names.contains($0) ? $0 : nil } ?? names.first
@@ -65,6 +65,18 @@ struct TodayView: View {
                 Text(Fmt.dayHeader.string(from: now)).font(.mono(12)).foregroundStyle(Palette.tertiary)
             }
             Spacer()
+            Button {
+                env.sheet = .pen
+            } label: {
+                Image(systemName: "leaf.fill")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Palette.effect)
+                    .frame(width: 34, height: 34)
+                    .background(Palette.raised, in: Circle())
+                    .overlay(Circle().strokeBorder(Palette.hairline, lineWidth: 1))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Weed pen")
             Button {
                 env.quickLog = QuickLogRequest()
             } label: {
@@ -169,11 +181,18 @@ struct StatusCard: View {
     let lead: DoseCurve?
     let curves: [DoseCurve]
     let now: Date
+    var personal: Personal = .standard
 
     var body: some View {
         if let lead {
             let phase = lead.phase(at: now)
-            let mg = curves.filter { $0.substance.name == lead.substance.name }.reduce(0) { $0 + $1.amount(at: now) }
+            let same = curves.filter { $0.substance.name == lead.substance.name }
+            let alcohol = lead.substance.name == "Alcohol"
+            let mg = alcohol
+                ? Alcohol.bodyGrams(doses: same.filter { $0.takenAt <= now }.map { ($0.amount, $0.takenAt.addingTimeInterval($0.mealDelay * 60)) }, at: now, body: personal.body)
+                : same.reduce(0) { $0 + $1.amount(at: now) }
+            let thc = CurveFactory.cannabinoids.contains(lead.substance.name)
+            let unit = alcohol ? "g" : "mg"
             let next = nextEvent(lead, phase: phase)
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 8) {
@@ -181,15 +200,19 @@ struct StatusCard: View {
                     Spacer()
                     Text(lead.title).font(.system(size: 13, weight: .medium)).foregroundStyle(Palette.secondary)
                     ReleaseBadge(code: lead.code)
-                    Text(Fmt.amount(lead.amount) + " " + lead.unit).font(.mono(13)).foregroundStyle(Palette.secondary)
+                    Text(lead.isPenHit ? "\(same.filter { $0.isPenHit && $0.takenAt <= now && $0.isActive(at: now) }.count) hits" : Fmt.amount(lead.amount) + " " + lead.unit).font(.mono(13)).foregroundStyle(Palette.secondary)
                 }
                 HStack(alignment: .lastTextBaseline, spacing: 0) {
                     VStack(alignment: .leading, spacing: 4) {
                         HStack(alignment: .lastTextBaseline, spacing: 4) {
-                            Text(Fmt.mgInBody(mg)).font(.mono(40, .semibold)).foregroundStyle(Palette.text).contentTransition(.numericText())
-                            Text("mg").font(.mono(15)).foregroundStyle(Palette.secondary)
+                            Text(thc ? Vape.rangeLabel(mg) : Fmt.mgInBody(mg)).font(.mono(40, .semibold)).foregroundStyle(Palette.text).contentTransition(.numericText())
+                            Text(unit).font(.mono(15)).foregroundStyle(Palette.secondary)
                         }
-                        Text("est. \(lead.substance.name.lowercased()) in body").font(.system(size: 12)).foregroundStyle(Palette.tertiary)
+                        if alcohol {
+                            Text("est. BAC \(String(format: "%.3f", Alcohol.bac(grams: mg, body: personal.body)))% · \(Alcohol.distribution(personal.body).method.rawValue)").font(.system(size: 12)).foregroundStyle(Palette.tertiary)
+                        } else {
+                            Text(thc ? "est. absorbed thc active" : "est. \(lead.substance.name.lowercased()) in body").font(.system(size: 12)).foregroundStyle(Palette.tertiary)
+                        }
                     }
                     Spacer()
                     if let next {
@@ -294,6 +317,32 @@ struct QuickDock: View {
             SectionLabel(text: "Quick log", trailing: "1 tap").padding(.horizontal, 4)
             ScrollView(.horizontal) {
                 HStack(spacing: 8) {
+                    Button {
+                        env.logPen()
+                    } label: {
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack(spacing: 6) {
+                                Text("Pen +1").font(.system(size: 14, weight: .semibold)).foregroundStyle(Palette.text)
+                                ReleaseBadge(code: Vape.code, compact: true)
+                            }
+                            Text("normal hit").font(.mono(13)).foregroundStyle(Palette.secondary)
+                        }
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 11)
+                        .frame(minWidth: 112, alignment: .leading)
+                        .background(Palette.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .overlay(alignment: .leading) {
+                            RoundedRectangle(cornerRadius: 1, style: .continuous).fill(Palette.effect).frame(width: 2, height: 22)
+                        }
+                        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Palette.hairline, lineWidth: 1))
+                    }
+                    .buttonStyle(.plain)
+                    .contextMenu {
+                        ForEach(PuffSize.allCases) { s in
+                            Button("\(s.label) hit", systemImage: "leaf") { env.logPen(size: s) }
+                        }
+                        Button("Pen logger…", systemImage: "slider.horizontal.3") { env.sheet = .pen }
+                    }
                     ForEach(presets) { p in
                         Button {
                             env.log(substance: p.substance, product: p.product, releaseCode: p.releaseCode, amount: p.amount, unit: p.unit, route: p.route, at: AppClock.now(), meal: p.meal)
@@ -359,7 +408,7 @@ struct DoseRow: View {
                 .padding(.top, 2)
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 6) {
-                    Text(entry.product ?? entry.substance).font(.system(size: 15, weight: .medium)).foregroundStyle(Palette.text)
+                    Text(entry.title).font(.system(size: 15, weight: .medium)).foregroundStyle(Palette.text)
                     if let code = entry.releaseCode { ReleaseBadge(code: code, compact: true) }
                 }
                 HStack(spacing: 6) {
@@ -369,15 +418,20 @@ struct DoseRow: View {
                         Text(phase.label).font(.system(size: 12)).foregroundStyle(Palette.tertiary)
                         Text("·").foregroundStyle(Palette.tertiary)
                     }
-                    Image(systemName: mealIcon).font(.system(size: 10)).foregroundStyle(Palette.tertiary)
-                    Text(entry.meal.label).font(.system(size: 12)).foregroundStyle(Palette.tertiary)
+                    if entry.isPenHit {
+                        Image(systemName: "leaf").font(.system(size: 10)).foregroundStyle(Palette.tertiary)
+                        Text("\(Fmt.amount((entry.puffs * 10).rounded() / 10)) puff\(entry.puffs == 1 ? "" : "s")").font(.system(size: 12)).foregroundStyle(Palette.tertiary)
+                    } else {
+                        Image(systemName: mealIcon).font(.system(size: 10)).foregroundStyle(Palette.tertiary)
+                        Text(entry.meal.label).font(.system(size: 12)).foregroundStyle(Palette.tertiary)
+                    }
                 }
                 if !entry.note.isEmpty {
                     Text(entry.note).font(.system(size: 12)).foregroundStyle(Palette.secondary).lineLimit(2)
                 }
             }
             Spacer(minLength: 8)
-            Text(Fmt.amount(entry.amount) + " " + entry.unit)
+            Text((entry.isPenHit ? Vape.approx(entry.amount) : Fmt.amount(entry.amount)) + " " + entry.unit)
                 .font(.mono(14, .medium))
                 .foregroundStyle(Palette.text)
                 .padding(.top, 1)

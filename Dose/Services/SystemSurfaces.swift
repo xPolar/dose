@@ -42,20 +42,32 @@ enum SystemSurfaces {
     }
 
     @MainActor
-    static func publish(curves: [DoseCurve], now: Date) async {
+    static func publish(curves: [DoseCurve], now: Date, cartNames: [UUID: String] = [:]) async {
         let snap = snapshot(curves: curves, now: now)
         #if os(iOS)
         if let snap { snap.save() } else if let url = WidgetSnapshot.url { try? FileManager.default.removeItem(at: url) }
         WidgetCenter.shared.reloadAllTimelines()
-        await LiveActivities.sync(lead: lead(curves, now: now), curves: curves, now: now)
+        await LiveActivities.sync(lead: lead(curves, now: now), curves: curves, now: now, cartNames: cartNames)
         #endif
+    }
+
+    static func penSession(_ curves: [DoseCurve], lead: DoseCurve, now: Date) -> [DoseCurve] {
+        guard let cartID = lead.cartID else { return [] }
+        let hits = curves.filter { $0.cartID == cartID && $0.takenAt <= now }.sorted { $0.takenAt > $1.takenAt }
+        var session: [DoseCurve] = []
+        for hit in hits {
+            if let last = session.last, hit.effectEndAt < last.takenAt { break }
+            session.append(hit)
+        }
+        return session.reversed()
     }
 }
 
 #if canImport(ActivityKit) && os(iOS)
 @MainActor
 enum LiveActivities {
-    static func content(lead: DoseCurve, curves: [DoseCurve], now: Date) -> (DoseActivityAttributes, DoseActivityAttributes.ContentState) {
+    static func content(lead: DoseCurve, curves: [DoseCurve], now: Date, cartNames: [UUID: String] = [:]) -> (DoseActivityAttributes, DoseActivityAttributes.ContentState) {
+        let session = SystemSurfaces.penSession(curves, lead: lead, now: now)
         let phase = lead.phase(at: now)
         let next: (String, Date?) = switch phase {
         case .scheduled, .onset: ("Coming up", lead.onsetAt)
@@ -66,7 +78,7 @@ enum LiveActivities {
         }
         let same = curves.filter { $0.substance.name == lead.substance.name }
         let mg = same.reduce(0) { $0 + $1.amount(at: now) }
-        let start = lead.takenAt
+        let start = session.first?.takenAt ?? lead.takenAt
         let end = lead.effectEndAt.addingTimeInterval(20 * 60)
         let n = 56
         let raw = (0..<n).map { i -> Double in
@@ -78,22 +90,41 @@ enum LiveActivities {
         let state = DoseActivityAttributes.ContentState(
             phase: phase.rawValue, phaseLabel: phase.label, nextLabel: next.0, nextAt: next.1,
             nextIcon: ActivityFormat.icon(for: next.0), endAt: lead.effectEndAt, mgInBody: mg,
-            effect: lead.effect(at: now), updatedAt: now, curve: curve, curveStart: start, curveEnd: end
+            effect: lead.effect(at: now), updatedAt: now, curve: curve, curveStart: start, curveEnd: end,
+            estimate: lead.isPenHit ? true : nil,
+            detail: session.isEmpty ? nil : "\(session.count) hit\(session.count == 1 ? "" : "s") · \(Vape.approx(session.reduce(0) { $0 + $1.amount })) mg"
         )
-        let attrs = DoseActivityAttributes(title: lead.title, code: lead.code, doseLabel: Fmt.amount(lead.amount) + " " + lead.unit, takenAt: lead.takenAt)
+        let title = lead.cartID.flatMap { cartNames[$0] } ?? lead.title
+        let attrs = DoseActivityAttributes(title: title, code: lead.code, doseLabel: Fmt.amount(lead.amount) + " " + lead.unit, takenAt: start, cartID: lead.cartID?.uuidString)
         return (attrs, state)
     }
 
-    static func sync(lead: DoseCurve?, curves: [DoseCurve], now: Date) async {
+    private static var running: Task<Void, Never>?
+
+    static func sync(lead: DoseCurve?, curves: [DoseCurve], now: Date, cartNames: [UUID: String] = [:]) async {
+        let previous = running
+        let task = Task { @MainActor in
+            await previous?.value
+            await apply(lead: lead, curves: curves, now: now, cartNames: cartNames)
+        }
+        running = task
+        await task.value
+    }
+
+    private static func apply(lead: DoseCurve?, curves: [DoseCurve], now: Date, cartNames: [UUID: String]) async {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         let existing = Activity<DoseActivityAttributes>.activities.map(\.id)
         guard let lead else {
             await end(existing)
             return
         }
-        let (attrs, state) = content(lead: lead, curves: curves, now: now)
+        let (attrs, state) = content(lead: lead, curves: curves, now: now, cartNames: cartNames)
         let content = ActivityContent(state: state, staleDate: lead.nextPhaseChange(after: now))
-        if let match = Activity<DoseActivityAttributes>.activities.first(where: { $0.attributes.takenAt == attrs.takenAt && $0.attributes.title == attrs.title })?.id {
+        let match = Activity<DoseActivityAttributes>.activities.first { a in
+            if let cartID = attrs.cartID { return a.attributes.cartID == cartID }
+            return a.attributes.takenAt == attrs.takenAt && a.attributes.title == attrs.title
+        }?.id
+        if let match {
             await update(match, content)
             await end(existing.filter { $0 != match })
             return

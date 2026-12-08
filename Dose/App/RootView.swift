@@ -53,6 +53,21 @@ struct RootView: View {
                 .frame(minWidth: 420, idealWidth: 440, minHeight: 860, idealHeight: 900)
                 #endif
         }
+        .sheet(item: $env.sheet) { sheet in
+            Group {
+                switch sheet {
+                case .pen: PenLoggerView()
+                case .carts: CartsView()
+                case .body: BodyProfileView()
+                }
+            }
+            .environment(env)
+            .presentationDetents([.large])
+            .presentationBackground(Palette.black)
+            #if os(macOS)
+            .frame(minWidth: 420, idealWidth: 440, minHeight: 860, idealHeight: 900)
+            #endif
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background {
                 lock.lockIfNeeded()
@@ -80,7 +95,7 @@ struct ToastView: View {
         HStack(spacing: 10) {
             Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.effect)
             Text(toast.text).font(.system(size: 13, weight: .medium)).foregroundStyle(Palette.text).lineLimit(1)
-            if toast.entryID != nil {
+            if toast.entryID != nil || !toast.entryIDs.isEmpty {
                 Button("Undo") { env.undo(toast) }
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Palette.plasma)
@@ -143,14 +158,16 @@ struct ActivityPreviewScreen: View {
         let curves = env.curves(for: entries.filter { $0.takenAt > now.addingTimeInterval(-48 * 3600) && $0.takenAt <= now })
         ZStack {
             LinearGradient(colors: [Color(red: 0.16, green: 0.13, blue: 0.11), Color(red: 0.05, green: 0.05, blue: 0.06)], startPoint: .top, endPoint: .bottom).ignoresSafeArea()
-            if let lead = curves.filter({ $0.product?.name == "Adderall XR" && Calendar.current.isDate($0.takenAt, inSameDayAs: now) }).first ?? SystemSurfaces.lead(curves, now: now) {
-                let (attrs, state) = LiveActivities.content(lead: lead, curves: [lead], now: now)
+            let pen = ProcessInfo.processInfo.arguments.contains("activitypen")
+            if let lead = pen ? curves.filter(\.isPenHit).max(by: { $0.takenAt < $1.takenAt }) : curves.filter({ $0.product?.name == "Adderall XR" && Calendar.current.isDate($0.takenAt, inSameDayAs: now) }).first ?? SystemSurfaces.lead(curves, now: now) {
+                let (attrs, state) = LiveActivities.content(lead: lead, curves: pen ? curves : [lead], now: now, cartNames: VapeLogger.cartNames(env.container.mainContext))
                 let shift = Date().timeIntervalSince(now)
-                let live = DoseActivityAttributes(title: attrs.title, code: attrs.code, doseLabel: attrs.doseLabel, takenAt: attrs.takenAt.addingTimeInterval(shift))
+                let live = DoseActivityAttributes(title: attrs.title, code: attrs.code, doseLabel: attrs.doseLabel, takenAt: attrs.takenAt.addingTimeInterval(shift), cartID: attrs.cartID)
                 let liveState = DoseActivityAttributes.ContentState(
                     phase: state.phase, phaseLabel: state.phaseLabel, nextLabel: state.nextLabel, nextAt: state.nextAt?.addingTimeInterval(shift),
                     nextIcon: state.nextIcon, endAt: state.endAt.addingTimeInterval(shift), mgInBody: state.mgInBody, effect: state.effect,
-                    updatedAt: state.updatedAt.addingTimeInterval(shift), curve: state.curve, curveStart: state.curveStart.addingTimeInterval(shift), curveEnd: state.curveEnd.addingTimeInterval(shift)
+                    updatedAt: state.updatedAt.addingTimeInterval(shift), curve: state.curve, curveStart: state.curveStart.addingTimeInterval(shift), curveEnd: state.curveEnd.addingTimeInterval(shift),
+                    estimate: state.estimate, detail: state.detail
                 )
                 ScrollView { ActivityPreviewBoard(attributes: live, state: liveState, stale: ProcessInfo.processInfo.arguments.contains("-stale")).padding(.top, 40) }
             }

@@ -15,8 +15,10 @@ final class DoseEntry {
     var note: String = ""
     var createdAt: Date = Date()
     var routineID: UUID?
+    var cartID: UUID?
+    var puffs: Double = 0
 
-    init(id: UUID = UUID(), substance: String, product: String?, releaseCode: String?, amount: Double, unit: String, route: String, takenAt: Date, meal: Meal, note: String = "", routineID: UUID? = nil) {
+    init(id: UUID = UUID(), substance: String, product: String?, releaseCode: String?, amount: Double, unit: String, route: String, takenAt: Date, meal: Meal, note: String = "", routineID: UUID? = nil, cartID: UUID? = nil, puffs: Double = 0) {
         self.id = id
         self.substance = substance
         self.product = product
@@ -29,6 +31,8 @@ final class DoseEntry {
         self.note = note
         createdAt = Date()
         self.routineID = routineID
+        self.cartID = cartID
+        self.puffs = puffs
     }
 
     var meal: Meal {
@@ -36,11 +40,48 @@ final class DoseEntry {
         set { mealRaw = newValue.rawValue }
     }
 
-    var title: String { product ?? substance }
+    var isPenHit: Bool { cartID != nil }
+    var title: String { isPenHit ? "Weed pen" : product ?? substance }
 
     var input: DoseInput {
-        DoseInput(substance: substance, product: product, amount: amount, route: route, takenAt: takenAt, meal: meal)
+        DoseInput(substance: substance, product: product, amount: amount, route: route, takenAt: takenAt, meal: meal, cartID: cartID)
     }
+}
+
+@Model
+final class VapeCart {
+    var id: UUID = UUID()
+    var name: String = "My pen"
+    var sizeGrams: Double = 1
+    var thcPercent: Double = 85
+    var oilRaw: String = OilType.distillate.rawValue
+    var mgPerPuff: Double = 4
+    var calibrated: Bool = false
+    var measuredMgPerPuff: Double?
+    var createdAt: Date = Date()
+    var lastUsedAt: Date = Date()
+    var finishedAt: Date?
+
+    init(name: String, sizeGrams: Double = Vape.defaultSizeGrams, thcPercent: Double = Vape.defaultTHCPercent, oil: OilType = .distillate, mgPerPuff: Double, calibrated: Bool = false) {
+        self.name = name
+        self.sizeGrams = sizeGrams
+        self.thcPercent = thcPercent
+        oilRaw = oil.rawValue
+        self.mgPerPuff = mgPerPuff
+        self.calibrated = calibrated
+        createdAt = Date()
+        lastUsedAt = Date()
+    }
+
+    var oil: OilType {
+        get { OilType(rawValue: oilRaw) ?? .distillate }
+        set { oilRaw = newValue.rawValue }
+    }
+
+    var isActive: Bool { finishedAt == nil }
+    var totalTHCMg: Double { Vape.totalTHCMg(sizeGrams: sizeGrams, thcPercent: thcPercent) }
+    var expectedPuffs: Double { mgPerPuff > 0 ? totalTHCMg / mgPerPuff : 0 }
+    var subtitle: String { "\(Fmt.amount(sizeGrams)) g · \(Fmt.amount(thcPercent))% THC · \(oil.label)" }
 }
 
 @Model
@@ -153,5 +194,5 @@ final class CustomSubstance {
 }
 
 enum DoseSchema {
-    static let models: [any PersistentModel.Type] = [DoseEntry.self, Preset.self, Routine.self, CustomSubstance.self]
+    static let models: [any PersistentModel.Type] = [DoseEntry.self, Preset.self, Routine.self, CustomSubstance.self, VapeCart.self]
 }

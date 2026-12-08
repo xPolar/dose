@@ -80,11 +80,14 @@ struct DoseActivityAttributes: ActivityAttributes {
         var curve: [Double]
         var curveStart: Date
         var curveEnd: Date
+        var estimate: Bool? = nil
+        var detail: String? = nil
     }
 
     var title: String
     var code: String
     var doseLabel: String
     var takenAt: Date
+    var cartID: String? = nil
 }
 #endif

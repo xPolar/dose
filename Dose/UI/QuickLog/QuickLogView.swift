@@ -205,6 +205,10 @@ struct QuickLogView: View {
             .padding(.vertical, 10)
             .background(Palette.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(amountFocused ? Palette.hairlineStrong : Palette.hairline, lineWidth: 1))
+            if t.substance.name == "Caffeine", let a = amount {
+                Text("\(String(format: "%.1f", a / env.personal.body.weight)) mg/kg · t½ \(Fmt.minutes(env.personal.caffeine.halfLifeMin))\(env.personal.body.weightKg == nil ? " · default 75 kg" : "")")
+                    .font(.mono(11)).foregroundStyle(Palette.tertiary).padding(.horizontal, 4)
+            }
         }
 
         VStack(alignment: .leading, spacing: 10) {
@@ -384,7 +388,7 @@ struct QuickLogView: View {
     }
 
     private func tierLabel(_ t: LogTarget) -> (String, Color)? {
-        guard let a = amount, let tiers = t.substance.route(route)?.tiers, tiers.count >= 8 else { return nil }
+        guard let a = amount, let tiers = env.personal.scaled(tiers: t.substance.route(route)?.tiers, for: t.substance.name), tiers.count >= 8 else { return nil }
         if let heavy = tiers[7], a >= heavy { return ("HEAVY", Palette.danger) }
         if let s = tiers[5], a >= s { return ("STRONG", Palette.unsafe) }
         if let c = tiers[3], a >= c { return ("COMMON", Palette.effect) }
@@ -401,7 +405,7 @@ struct QuickLogView: View {
     }
 
     private func previewCurve(_ t: LogTarget) -> DoseCurve? {
-        CurveFactory.curve(input: DoseInput(substance: t.substance.name, product: t.product?.name, amount: amount ?? (strengthChips(t).first ?? 10), route: route, takenAt: time, meal: meal), catalog: env.catalog)
+        CurveFactory.curve(input: DoseInput(substance: t.substance.name, product: t.product?.name, amount: amount ?? (strengthChips(t).first ?? 10), route: route, takenAt: time, meal: meal), catalog: env.catalog, personal: env.personal)
     }
 
     private func warnings(_ t: LogTarget) -> [InteractionWarning] {

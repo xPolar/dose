@@ -1,5 +1,23 @@
 #if os(iOS)
+import AppIntents
 import SwiftUI
+
+struct PenHitButton: View {
+    let cartID: String
+    var size: CGFloat = 44
+
+    var body: some View {
+        Button(intent: PenHitActivityIntent(cartID: cartID)) {
+            Text("+1")
+                .font(.mono(size * 0.36, .bold))
+                .foregroundStyle(.black)
+                .frame(width: size, height: size)
+                .background(Palette.effect, in: Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Log another pen hit")
+    }
+}
 
 struct CurvePath: Shape {
     let values: [Double]
@@ -148,10 +166,10 @@ struct ActivityHeader: View {
         HStack(spacing: 7) {
             Text(attributes.title).font(.system(size: 14, weight: .semibold)).foregroundStyle(.white).lineLimit(1)
             ReleaseBadge(code: attributes.code, compact: true)
-            Text(attributes.doseLabel).font(.mono(12)).foregroundStyle(Palette.secondary)
+            Text(state.detail ?? attributes.doseLabel).font(.mono(12)).foregroundStyle(Palette.secondary).lineLimit(1)
             Spacer(minLength: 6)
             HStack(alignment: .lastTextBaseline, spacing: 2) {
-                Text(ActivityFormat.mg(state.mgInBody)).font(.mono(14, .semibold)).foregroundStyle(stale ? Palette.secondary : .white)
+                Text(state.estimate == true ? ActivityFormat.approx(state.mgInBody) : ActivityFormat.mg(state.mgInBody)).font(.mono(14, .semibold)).foregroundStyle(stale ? Palette.secondary : .white)
                 Text("mg").font(.mono(10)).foregroundStyle(stale ? Palette.tertiary : Palette.secondary)
             }
             HStack(spacing: 4) {
@@ -177,6 +195,9 @@ struct DoseLockScreenView: View {
                 ElapsedLabel(attributes: attributes, state: state)
                 Spacer()
                 MilestoneLabel(state: state, stale: stale)
+                if let cartID = attributes.cartID {
+                    PenHitButton(cartID: cartID).padding(.leading, 6)
+                }
             }
         }
         .padding(.horizontal, 18)
@@ -191,8 +212,13 @@ struct DoseIslandExpandedBottom: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            ActivityCurve(values: state.curve, start: state.curveStart, end: state.curveEnd, now: state.updatedAt, stale: stale)
-                .frame(height: 52)
+            HStack(spacing: 10) {
+                ActivityCurve(values: state.curve, start: state.curveStart, end: state.curveEnd, now: state.updatedAt, stale: stale)
+                    .frame(height: 52)
+                if let cartID = attributes.cartID {
+                    PenHitButton(cartID: cartID, size: 40)
+                }
+            }
             ActivityHeader(attributes: attributes, state: state, stale: stale)
         }
         .padding(.horizontal, 6)
@@ -203,6 +229,10 @@ struct DoseIslandExpandedBottom: View {
 enum ActivityFormat {
     static func mg(_ v: Double) -> String {
         v >= 100 ? String(format: "%.0f", v) : v >= 10 ? String(format: "%.1f", v) : String(format: "%.2f", v)
+    }
+
+    static func approx(_ v: Double) -> String {
+        v < 0.5 ? (v > 0.05 ? "<1" : "0") : "~" + (v < 2 ? String(format: "%g", (v * 2).rounded() / 2) : String(format: "%.0f", v.rounded()))
     }
 
     static func icon(for nextLabel: String) -> String {

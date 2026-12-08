@@ -46,6 +46,7 @@ struct DoseInput: Hashable {
     var route: String
     var takenAt: Date
     var meal: Meal
+    var cartID: UUID? = nil
 }
 
 struct EffectShape: Hashable {
@@ -100,16 +101,24 @@ struct DoseCurve: Hashable, Identifiable {
     let envelope: EffectEnvelope
     let effectScale: Double
     let shape: EffectShape
+    var bioavailability: Double = 1
+    var cartID: UUID? = nil
+    var peakMinute = 0.0
+    var peakAmount = 0.0
+    var clearMinute = 0.0
+
+    var systemicDose: Double { amount * bioavailability }
+    var isPenHit: Bool { cartID != nil }
 
     func minutes(_ date: Date) -> Double { date.timeIntervalSince(takenAt) / 60 }
     func date(_ minutes: Double) -> Date { takenAt.addingTimeInterval(minutes * 60) }
 
     func amount(at date: Date) -> Double {
-        profile.amount(dose: amount, minutes: minutes(date), extraLag: mealDelay)
+        profile.amount(dose: systemicDose, minutes: minutes(date), extraLag: mealDelay)
     }
 
     func component(_ i: Int, at date: Date) -> Double {
-        profile.component(at: i, dose: amount, minutes: minutes(date), extraLag: mealDelay)
+        profile.component(at: i, dose: systemicDose, minutes: minutes(date), extraLag: mealDelay)
     }
 
     func effect(at date: Date) -> Double {
@@ -126,25 +135,34 @@ struct DoseCurve: Hashable, Identifiable {
         profile.inputs.filter { $0.lagMin > 0 && $0.kind == .firstOrder }.map { date($0.lagMin + mealDelay) }
     }
 
-    var plasmaPeak: (date: Date, amount: Double) {
+    var plasmaPeak: (date: Date, amount: Double) { (date(peakMinute), peakAmount) }
+
+    mutating func cacheKinetics() {
         let horizon = max(envelope.total + mealDelay, 24 * 60)
-        var best = (date: takenAt, amount: 0.0)
+        var best = (minute: 0.0, amount: 0.0)
         var t = 0.0
         while t <= horizon {
-            let a = profile.amount(dose: amount, minutes: t, extraLag: mealDelay)
-            if a > best.amount { best = (date(t), a) }
+            let a = profile.amount(dose: systemicDose, minutes: t, extraLag: mealDelay)
+            if a > best.amount { best = (t, a) }
             t += 2
         }
-        return best
+        peakMinute = best.minute
+        peakAmount = best.amount
+        let floor = best.amount * 0.05
+        t = best.minute
+        while t < 7 * 24 * 60, profile.amount(dose: systemicDose, minutes: t, extraLag: mealDelay) >= floor {
+            t += 10
+        }
+        clearMinute = t
     }
 
     func plasmaPeaks(step: Double = 2, horizon: Double = 24 * 60) -> [Double] {
         var peaks: [Double] = []
         var prev2 = 0.0
-        var prev = profile.amount(dose: amount, minutes: 0, extraLag: mealDelay)
+        var prev = profile.amount(dose: systemicDose, minutes: 0, extraLag: mealDelay)
         var t = step
         while t <= horizon {
-            let a = profile.amount(dose: amount, minutes: t, extraLag: mealDelay)
+            let a = profile.amount(dose: systemicDose, minutes: t, extraLag: mealDelay)
             if prev > prev2 && prev >= a && prev > 1e-6 { peaks.append(t - step) }
             prev2 = prev
             prev = a
@@ -153,16 +171,7 @@ struct DoseCurve: Hashable, Identifiable {
         return peaks
     }
 
-    var clearAt: Date {
-        let floor = plasmaPeak.amount * 0.05
-        let start = minutes(plasmaPeak.date)
-        var t = start
-        while t < 7 * 24 * 60 {
-            if profile.amount(dose: amount, minutes: t, extraLag: mealDelay) < floor { return date(t) }
-            t += 10
-        }
-        return date(t)
-    }
+    var clearAt: Date { date(clearMinute) }
 
     func phase(at now: Date) -> DosePhase {
         if now < takenAt { return .scheduled }
@@ -207,8 +216,21 @@ struct DoseCurve: Hashable, Identifiable {
 }
 
 enum CurveFactory {
-    static func profile(substance: Substance, product: Product?, envelope: EffectEnvelope) -> ReleaseProfile {
-        let hl = substance.halfLifeMin
+    static let cannabinoids: Set<String> = ["THC", "Cannabis"]
+
+    static func inhaledCannabinoid(_ substance: String, route: String) -> Bool {
+        cannabinoids.contains(substance) && route == Vape.route
+    }
+
+    static func profile(substance: Substance, product: Product?, envelope: EffectEnvelope, route: String = "oral", personal: Personal = .standard) -> ReleaseProfile {
+        if substance.name == "Alcohol" {
+            let input = ReleaseInput(fraction: 1, kind: .firstOrder, absorptionHalfLifeMin: Alcohol.absorptionHalfLifeMin)
+            return ReleaseProfile(inputs: [input], halfLifeMin: 60, defaultTmaxMin: substance.tmaxMin ?? 45, approximate: true, eliminationPerMin: Alcohol.eliminationPerMin(personal.body))
+        }
+        if inhaledCannabinoid(substance.name, route: route) {
+            return ReleaseProfile(inputs: [ReleaseInput(fraction: 1, kind: .firstOrder, tmaxMin: Vape.plasmaTmaxMin)], halfLifeMin: Vape.activeHalfLifeMin, defaultTmaxMin: Vape.plasmaTmaxMin, approximate: false)
+        }
+        let hl = personal.halfLife(for: substance.name) ?? substance.halfLifeMin
         let halfLife = hl ?? max(envelope.total / 2.5, 60)
         let fallbackTmax = substance.tmaxMin ?? max(envelope.peakStart, 30)
         if let product, let inputs = product.inputs, !inputs.isEmpty {
@@ -239,19 +261,21 @@ enum CurveFactory {
         return EffectEnvelope.from(phases: routeData?.phases, fallbackTotal: fallbackTotal)
     }
 
-    static func curve(id: UUID = UUID(), input: DoseInput, catalog: Catalog) -> DoseCurve? {
+    static func curve(id: UUID = UUID(), input: DoseInput, catalog: Catalog, personal: Personal = .standard) -> DoseCurve? {
         guard let substance = catalog.substance(named: input.substance) else { return nil }
         let product = input.product.flatMap { catalog.product(named: $0) }
         let envelope = envelope(substance: substance, product: product, route: input.route)
-        let profile = profile(substance: substance, product: product, envelope: envelope)
+        let profile = profile(substance: substance, product: product, envelope: envelope, route: input.route, personal: personal)
+        let inhaled = inhaledCannabinoid(substance.name, route: input.route)
         let oral = input.route == "oral"
         let delay = oral ? input.meal.delay(full: catalog.foodDelay(substance: substance.name, product: product?.name)) : 0
         let common = substance.route(input.route)?.commonMid ?? substance.primaryRoute?.commonMid
-        let scale = common.map { min(max(input.amount / $0, 0.15), 2.5) } ?? 1
-        return DoseCurve(
+        let reference = personal.tierScale(for: substance.name)
+        let scale = common.map { min(max(input.amount / ($0 * reference), 0.15), 2.5) } ?? 1
+        var curve = DoseCurve(
             id: id,
-            title: product?.name ?? substance.title,
-            code: product?.code ?? "",
+            title: input.cartID != nil ? "Weed pen" : product?.name ?? substance.title,
+            code: input.cartID != nil ? Vape.code : product?.code ?? "",
             substance: substance,
             product: product,
             amount: input.amount,
@@ -262,8 +286,12 @@ enum CurveFactory {
             profile: profile,
             envelope: envelope,
             effectScale: scale,
-            shape: EffectShape.build(envelope: envelope, profile: profile, mealDelay: delay)
+            shape: EffectShape.build(envelope: envelope, profile: profile, mealDelay: delay),
+            bioavailability: inhaled ? Vape.bioavailability : 1,
+            cartID: input.cartID
         )
+        curve.cacheKinetics()
+        return curve
     }
 }
 

@@ -7,12 +7,19 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		067FF0928F4739F52A5297DA /* PenIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFDB652AA7BE6B3E7C65202F /* PenIntents.swift */; };
 		07A7E8836C40607BE5269FDC /* RoutinesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 362E4CFACB45972A21F3B019 /* RoutinesView.swift */; };
 		08B9D4104A54CDC2311BC761 /* QuickLogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA54854056F87B09DB6043C5 /* QuickLogView.swift */; };
+		0A1632802F88EEFB82D7F481 /* Personal.swift in Sources */ = {isa = PBXBuildFile; fileRef = B25086DFD851BA0E8CBBA701 /* Personal.swift */; };
+		0E3A1121346CF20C94FFCF1F /* PenLoggerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29E9BEA1C39A40547AC15713 /* PenLoggerView.swift */; };
 		0FCDD8C8B3880276D6788418 /* Backup.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEC76B69473426F955FE58D4 /* Backup.swift */; };
+		12B328D879A0A28EF5C48183 /* PenIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFDB652AA7BE6B3E7C65202F /* PenIntents.swift */; };
 		14F68EF2CFA19A9D70F57D20 /* Interactions.swift in Sources */ = {isa = PBXBuildFile; fileRef = F78640D77B0ABACDA380EF8A /* Interactions.swift */; };
+		17F5F8A8E49B19831515FDBB /* VapeLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1BBFF7EF31EE7B9AFBD5DFB /* VapeLogger.swift */; };
 		1A2D58B386B075F4BC346A05 /* SystemSurfaces.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC3B53BBD1701A238FDAC572 /* SystemSurfaces.swift */; };
+		1AB88B033292AB259E8F31F0 /* PenTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75E0824476F0B7209CA4FBDD /* PenTests.swift */; };
 		1B031C6CEC53C383B1470494 /* AppLock.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA94ED3F8E3AB9D6F28D7BB1 /* AppLock.swift */; };
+		21DBB1FAD0CFE142082C2DD7 /* Vape.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39240E33C539BF5254C7170F /* Vape.swift */; };
 		22DF4C2E04EF11732620DBF3 /* WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DDA597B490EA21744269918 /* WidgetSnapshot.swift */; };
 		232F0C8A2A29D5AAE0E4FCAA /* Notifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CEE70B2174024623A14347F /* Notifications.swift */; };
 		2346EC0A0C53839286C85336 /* AppEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D58ADBC70428328320CC5B7 /* AppEnvironment.swift */; };
@@ -25,25 +32,34 @@
 		414B420ECFEBC8DCB3C3C2FB /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFB146EF88F131329C366735 /* Models.swift */; };
 		472D42CBAF99173F0A4902F1 /* QuickLogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA54854056F87B09DB6043C5 /* QuickLogView.swift */; };
 		4EA968B5481D556906C29477 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE151168F311DA1144D6E489 /* RootView.swift */; };
+		547E041F808BE0AC2D05B442 /* Personal.swift in Sources */ = {isa = PBXBuildFile; fileRef = B25086DFD851BA0E8CBBA701 /* Personal.swift */; };
 		57732B945E2B992021242CC4 /* TodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BE7493F9BF5BA7C3B51F972 /* TodayView.swift */; };
 		646763631EA792D853C0C8C7 /* catalog.json in Resources */ = {isa = PBXBuildFile; fileRef = 5432F5DE63383B45E6892D70 /* catalog.json */; };
+		66856FEC3535F51608AC4B2B /* VapeLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1BBFF7EF31EE7B9AFBD5DFB /* VapeLogger.swift */; };
 		6AE0556DCEF780C1C8EB084F /* Format.swift in Sources */ = {isa = PBXBuildFile; fileRef = D314D77862E522DB73D298F2 /* Format.swift */; };
 		6F41374495709E3958C673A9 /* ActivityViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9726A0508D856EADC6495F29 /* ActivityViews.swift */; };
 		6F5652DBEFAC03D7CCB17492 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B07F2EED8C2D1FACD8799D75 /* SettingsView.swift */; };
 		7139E6F4BD328D2CA437529C /* SystemSurfaces.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC3B53BBD1701A238FDAC572 /* SystemSurfaces.swift */; };
 		73E35EB1A0DADA4FC19B471E /* Interactions.swift in Sources */ = {isa = PBXBuildFile; fileRef = F78640D77B0ABACDA380EF8A /* Interactions.swift */; };
 		75521E96DB4E98B2DB83372B /* Palette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 723D69AFC85DE7FE16D37775 /* Palette.swift */; };
+		7A8C65C70EE06134C3D28E08 /* Vape.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39240E33C539BF5254C7170F /* Vape.swift */; };
 		7D20196D0B6E62A7564308F5 /* MacCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B7CFB6F0DF9D32AA4B86A3 /* MacCapture.swift */; };
+		7D396B22EBF3E46B9032493D /* PenLoggerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29E9BEA1C39A40547AC15713 /* PenLoggerView.swift */; };
 		7F6C5E8CE77092770EAEFA45 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9FDFC4F8C25D1B3647DCDC62 /* Assets.xcassets */; };
+		811AD33466546641287A119D /* CartsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB4AAA3664270494745DAD40 /* CartsView.swift */; };
+		8285B9C5405A9D50B7E9AB10 /* PenHitActivityIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C79EBC8B5B0220C381A8770 /* PenHitActivityIntent.swift */; };
 		838B5D486ED94A20495D81DF /* Effect.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE0E4B9A760D419FBFD5D518 /* Effect.swift */; };
 		8618FEB33FABFF65E93FAABA /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 814999303360957C4B0FFAD3 /* LibraryView.swift */; };
 		8AA5FDCD49F1EC12259D7348 /* DoseChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD3EE1B1D2CA6D4FFCE4F5E2 /* DoseChart.swift */; };
+		8E5008B4AF793A015FFC1CDF /* CartsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB4AAA3664270494745DAD40 /* CartsView.swift */; };
 		8FB23011808DA4548DFFD9CA /* MacCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B7CFB6F0DF9D32AA4B86A3 /* MacCapture.swift */; };
+		916371C7962AF7E19483A014 /* HealthSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CF97C0F7E1BF135CB4FDB1E /* HealthSync.swift */; };
 		950711A213A1BBD13DC6D5CF /* Palette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 723D69AFC85DE7FE16D37775 /* Palette.swift */; };
 		97BCC5ECEAC181532F04DFD3 /* PK.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D04D912C001338E9BF0174A /* PK.swift */; };
 		98CD24E3593137031F857735 /* DoseWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C69BAF97095F1A0C0D615591 /* DoseWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		99BE5F0765525C06C96F267B /* RoutinesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 362E4CFACB45972A21F3B019 /* RoutinesView.swift */; };
 		9B2FADB4C8B3BA0D57E74D82 /* Format.swift in Sources */ = {isa = PBXBuildFile; fileRef = D314D77862E522DB73D298F2 /* Format.swift */; };
+		9E47FE10AED84B4231BBEAB5 /* HealthSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CF97C0F7E1BF135CB4FDB1E /* HealthSync.swift */; };
 		A0FFA83FD1D52C4AE755D978 /* DoseLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E4DE7145E6348FF3F1317F0 /* DoseLiveActivity.swift */; };
 		A180DA348A6F4521DDB02FCD /* DoseChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD3EE1B1D2CA6D4FFCE4F5E2 /* DoseChart.swift */; };
 		A1F55DA27B37617203B74FA1 /* WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DDA597B490EA21744269918 /* WidgetSnapshot.swift */; };
@@ -52,16 +68,21 @@
 		AC5B5AFFC85A645AAF69025F /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 814999303360957C4B0FFAD3 /* LibraryView.swift */; };
 		B07756231351793444B5F496 /* Palette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 723D69AFC85DE7FE16D37775 /* Palette.swift */; };
 		B71CBC49E6CA1E74CB28A7B9 /* DoseCurve.swift in Sources */ = {isa = PBXBuildFile; fileRef = D10CB09E7436FD20B9C187B1 /* DoseCurve.swift */; };
+		BF271AB6001B6BEB6224A25F /* PenHitActivityIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C79EBC8B5B0220C381A8770 /* PenHitActivityIntent.swift */; };
 		C0693EF5B469049488150EF7 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B07F2EED8C2D1FACD8799D75 /* SettingsView.swift */; };
 		C189B52CCDFF9B7A066FBED9 /* WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DDA597B490EA21744269918 /* WidgetSnapshot.swift */; };
+		C3FE6BDD9DFB14F2736018AE /* BodyProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20C5723FDC72A502C60AE98D /* BodyProfileView.swift */; };
 		C413F076C376CA3B5B644520 /* DoseCurve.swift in Sources */ = {isa = PBXBuildFile; fileRef = D10CB09E7436FD20B9C187B1 /* DoseCurve.swift */; };
 		C4F5BC29A3D0FC9405EF018A /* TodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BE7493F9BF5BA7C3B51F972 /* TodayView.swift */; };
 		C8B495B820644B738ADD54F6 /* ActivityViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9726A0508D856EADC6495F29 /* ActivityViews.swift */; };
 		C9853204316EABB8EDB7C6CD /* Effect.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE0E4B9A760D419FBFD5D518 /* Effect.swift */; };
 		CB17870B11A939E320068918 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE151168F311DA1144D6E489 /* RootView.swift */; };
+		CF635BF98B054579E9154C79 /* PersonalTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C071ABDBF99ABA6F6620EE9 /* PersonalTests.swift */; };
 		D6D4495F7BEAE23E4E285036 /* PK.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D04D912C001338E9BF0174A /* PK.swift */; };
+		E552AAB34D855814E1F7295D /* PenHitActivityIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C79EBC8B5B0220C381A8770 /* PenHitActivityIntent.swift */; };
 		EB5E185AB8EC057ECB30C3A2 /* DoseApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D51D5A3006B7F11FAECB9E3 /* DoseApp.swift */; };
 		EE57818CB19E202C4B66F94B /* Catalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50C090791F7B20018FD62620 /* Catalog.swift */; };
+		F1B84CF90CBE9F206B3CA2FE /* BodyProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20C5723FDC72A502C60AE98D /* BodyProfileView.swift */; };
 		F6533E2B6C5349DF4D0C42C1 /* Backup.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEC76B69473426F955FE58D4 /* Backup.swift */; };
 		F6A0CFD3CB35005B6C4CBAB7 /* AppEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D58ADBC70428328320CC5B7 /* AppEnvironment.swift */; };
 		F87EE9744D13C5F8CE5D100A /* Catalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50C090791F7B20018FD62620 /* Catalog.swift */; };
@@ -103,25 +124,33 @@
 /* Begin PBXFileReference section */
 		0C4B1C2F867AEF731ABBAA78 /* DoseMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DoseMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		0E4DE7145E6348FF3F1317F0 /* DoseLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoseLiveActivity.swift; sourceTree = "<group>"; };
+		1C79EBC8B5B0220C381A8770 /* PenHitActivityIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PenHitActivityIntent.swift; sourceTree = "<group>"; };
 		1D51D5A3006B7F11FAECB9E3 /* DoseApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoseApp.swift; sourceTree = "<group>"; };
+		20C5723FDC72A502C60AE98D /* BodyProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BodyProfileView.swift; sourceTree = "<group>"; };
+		29E9BEA1C39A40547AC15713 /* PenLoggerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PenLoggerView.swift; sourceTree = "<group>"; };
 		2CEE70B2174024623A14347F /* Notifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notifications.swift; sourceTree = "<group>"; };
 		332E12C77BF328C436A1B1E2 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		362E4CFACB45972A21F3B019 /* RoutinesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutinesView.swift; sourceTree = "<group>"; };
 		37CB956EB4B85093D6AFDCD6 /* DoseTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DoseTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		39240E33C539BF5254C7170F /* Vape.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vape.swift; sourceTree = "<group>"; };
 		3D04D912C001338E9BF0174A /* PK.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PK.swift; sourceTree = "<group>"; };
 		4DDA597B490EA21744269918 /* WidgetSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSnapshot.swift; sourceTree = "<group>"; };
 		50C090791F7B20018FD62620 /* Catalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Catalog.swift; sourceTree = "<group>"; };
 		5432F5DE63383B45E6892D70 /* catalog.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = catalog.json; sourceTree = "<group>"; };
 		6D58ADBC70428328320CC5B7 /* AppEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppEnvironment.swift; sourceTree = "<group>"; };
 		723D69AFC85DE7FE16D37775 /* Palette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Palette.swift; sourceTree = "<group>"; };
+		75E0824476F0B7209CA4FBDD /* PenTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PenTests.swift; sourceTree = "<group>"; };
 		7BE7493F9BF5BA7C3B51F972 /* TodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
+		7CF97C0F7E1BF135CB4FDB1E /* HealthSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthSync.swift; sourceTree = "<group>"; };
 		814999303360957C4B0FFAD3 /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryView.swift; sourceTree = "<group>"; };
 		8D86AC9B02ED59479EA8FEF7 /* DoseWidgetsBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoseWidgetsBundle.swift; sourceTree = "<group>"; };
 		9726A0508D856EADC6495F29 /* ActivityViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityViews.swift; sourceTree = "<group>"; };
+		9C071ABDBF99ABA6F6620EE9 /* PersonalTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersonalTests.swift; sourceTree = "<group>"; };
 		9FDFC4F8C25D1B3647DCDC62 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		AE151168F311DA1144D6E489 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		AFB146EF88F131329C366735 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		B07F2EED8C2D1FACD8799D75 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		B25086DFD851BA0E8CBBA701 /* Personal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Personal.swift; sourceTree = "<group>"; };
 		BA94ED3F8E3AB9D6F28D7BB1 /* AppLock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLock.swift; sourceTree = "<group>"; };
 		BBADB7DA8A22A084955B215B /* EngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EngineTests.swift; sourceTree = "<group>"; };
 		C3EBB199DE6DF1554DCC6A41 /* Dose.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Dose.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -130,13 +159,16 @@
 		CC3B53BBD1701A238FDAC572 /* SystemSurfaces.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemSurfaces.swift; sourceTree = "<group>"; };
 		D10CB09E7436FD20B9C187B1 /* DoseCurve.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoseCurve.swift; sourceTree = "<group>"; };
 		D314D77862E522DB73D298F2 /* Format.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Format.swift; sourceTree = "<group>"; };
+		DB4AAA3664270494745DAD40 /* CartsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CartsView.swift; sourceTree = "<group>"; };
 		DDF138693E9E02D558235383 /* CurveWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurveWidget.swift; sourceTree = "<group>"; };
 		DE0E4B9A760D419FBFD5D518 /* Effect.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Effect.swift; sourceTree = "<group>"; };
 		DEC76B69473426F955FE58D4 /* Backup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Backup.swift; sourceTree = "<group>"; };
+		E1BBFF7EF31EE7B9AFBD5DFB /* VapeLogger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VapeLogger.swift; sourceTree = "<group>"; };
 		E7B7CFB6F0DF9D32AA4B86A3 /* MacCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacCapture.swift; sourceTree = "<group>"; };
 		EA54854056F87B09DB6043C5 /* QuickLogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickLogView.swift; sourceTree = "<group>"; };
 		F78640D77B0ABACDA380EF8A /* Interactions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Interactions.swift; sourceTree = "<group>"; };
 		FD3EE1B1D2CA6D4FFCE4F5E2 /* DoseChart.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoseChart.swift; sourceTree = "<group>"; };
+		FFDB652AA7BE6B3E7C65202F /* PenIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PenIntents.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -146,6 +178,7 @@
 				95F2CCE6F20B801A649F6AC1 /* App */,
 				0636DFE28A0EC44709D95268 /* Catalog */,
 				FF08EC26BA8BAF2E9AC629E7 /* Engine */,
+				F8792B7C524A68F073D7E501 /* Intents */,
 				DFD764B8E45A390642FFB2F0 /* Model */,
 				93F93F5C5B4A8A7E18EC6F9D /* Resources */,
 				A1900AD2B319EF417A538497 /* Services */,
@@ -166,8 +199,19 @@
 			isa = PBXGroup;
 			children = (
 				BBADB7DA8A22A084955B215B /* EngineTests.swift */,
+				75E0824476F0B7209CA4FBDD /* PenTests.swift */,
+				9C071ABDBF99ABA6F6620EE9 /* PersonalTests.swift */,
 			);
 			path = DoseTests;
+			sourceTree = "<group>";
+		};
+		350E981ED13FDA7C3D34CF1E /* Pen */ = {
+			isa = PBXGroup;
+			children = (
+				DB4AAA3664270494745DAD40 /* CartsView.swift */,
+				29E9BEA1C39A40547AC15713 /* PenLoggerView.swift */,
+			);
+			path = Pen;
 			sourceTree = "<group>";
 		};
 		5522B653EA12851B9742F358 /* Library */ = {
@@ -210,6 +254,7 @@
 			children = (
 				9726A0508D856EADC6495F29 /* ActivityViews.swift */,
 				723D69AFC85DE7FE16D37775 /* Palette.swift */,
+				1C79EBC8B5B0220C381A8770 /* PenHitActivityIntent.swift */,
 				4DDA597B490EA21744269918 /* WidgetSnapshot.swift */,
 			);
 			path = Shared;
@@ -248,8 +293,10 @@
 			isa = PBXGroup;
 			children = (
 				BA94ED3F8E3AB9D6F28D7BB1 /* AppLock.swift */,
+				7CF97C0F7E1BF135CB4FDB1E /* HealthSync.swift */,
 				2CEE70B2174024623A14347F /* Notifications.swift */,
 				CC3B53BBD1701A238FDAC572 /* SystemSurfaces.swift */,
+				E1BBFF7EF31EE7B9AFBD5DFB /* VapeLogger.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -257,6 +304,7 @@
 		B2AFFFA8EE1E4E42D9E4CE49 /* Settings */ = {
 			isa = PBXGroup;
 			children = (
+				20C5723FDC72A502C60AE98D /* BodyProfileView.swift */,
 				B07F2EED8C2D1FACD8799D75 /* SettingsView.swift */,
 			);
 			path = Settings;
@@ -287,6 +335,7 @@
 			children = (
 				8545C869AAA71AB1FA56EC1C /* Components */,
 				5522B653EA12851B9742F358 /* Library */,
+				350E981ED13FDA7C3D34CF1E /* Pen */,
 				B332C5988A50A4594141E2F0 /* QuickLog */,
 				78085650B220AD3986873A1C /* Routines */,
 				B2AFFFA8EE1E4E42D9E4CE49 /* Settings */,
@@ -323,13 +372,23 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
+		F8792B7C524A68F073D7E501 /* Intents */ = {
+			isa = PBXGroup;
+			children = (
+				FFDB652AA7BE6B3E7C65202F /* PenIntents.swift */,
+			);
+			path = Intents;
+			sourceTree = "<group>";
+		};
 		FF08EC26BA8BAF2E9AC629E7 /* Engine */ = {
 			isa = PBXGroup;
 			children = (
 				D10CB09E7436FD20B9C187B1 /* DoseCurve.swift */,
 				DE0E4B9A760D419FBFD5D518 /* Effect.swift */,
 				F78640D77B0ABACDA380EF8A /* Interactions.swift */,
+				B25086DFD851BA0E8CBBA701 /* Personal.swift */,
 				3D04D912C001338E9BF0174A /* PK.swift */,
+				39240E33C539BF5254C7170F /* Vape.swift */,
 			);
 			path = Engine;
 			sourceTree = "<group>";
@@ -490,6 +549,7 @@
 				A0FFA83FD1D52C4AE755D978 /* DoseLiveActivity.swift in Sources */,
 				29BC54D4969B06925AFE775D /* DoseWidgetsBundle.swift in Sources */,
 				B07756231351793444B5F496 /* Palette.swift in Sources */,
+				BF271AB6001B6BEB6224A25F /* PenHitActivityIntent.swift in Sources */,
 				C189B52CCDFF9B7A066FBED9 /* WidgetSnapshot.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -499,6 +559,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				3BEA0CAE2D639BFE5A38309D /* EngineTests.swift in Sources */,
+				1AB88B033292AB259E8F31F0 /* PenTests.swift in Sources */,
+				CF635BF98B054579E9154C79 /* PersonalTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -510,12 +572,15 @@
 				2346EC0A0C53839286C85336 /* AppEnvironment.swift in Sources */,
 				25A031E3786CE947DC78EB48 /* AppLock.swift in Sources */,
 				F6533E2B6C5349DF4D0C42C1 /* Backup.swift in Sources */,
+				C3FE6BDD9DFB14F2736018AE /* BodyProfileView.swift in Sources */,
+				811AD33466546641287A119D /* CartsView.swift in Sources */,
 				F87EE9744D13C5F8CE5D100A /* Catalog.swift in Sources */,
 				AACCE3270C5DBCA110249328 /* DoseApp.swift in Sources */,
 				8AA5FDCD49F1EC12259D7348 /* DoseChart.swift in Sources */,
 				B71CBC49E6CA1E74CB28A7B9 /* DoseCurve.swift in Sources */,
 				C9853204316EABB8EDB7C6CD /* Effect.swift in Sources */,
 				6AE0556DCEF780C1C8EB084F /* Format.swift in Sources */,
+				916371C7962AF7E19483A014 /* HealthSync.swift in Sources */,
 				14F68EF2CFA19A9D70F57D20 /* Interactions.swift in Sources */,
 				8618FEB33FABFF65E93FAABA /* LibraryView.swift in Sources */,
 				8FB23011808DA4548DFFD9CA /* MacCapture.swift in Sources */,
@@ -523,12 +588,18 @@
 				232F0C8A2A29D5AAE0E4FCAA /* Notifications.swift in Sources */,
 				D6D4495F7BEAE23E4E285036 /* PK.swift in Sources */,
 				950711A213A1BBD13DC6D5CF /* Palette.swift in Sources */,
+				8285B9C5405A9D50B7E9AB10 /* PenHitActivityIntent.swift in Sources */,
+				12B328D879A0A28EF5C48183 /* PenIntents.swift in Sources */,
+				7D396B22EBF3E46B9032493D /* PenLoggerView.swift in Sources */,
+				0A1632802F88EEFB82D7F481 /* Personal.swift in Sources */,
 				472D42CBAF99173F0A4902F1 /* QuickLogView.swift in Sources */,
 				CB17870B11A939E320068918 /* RootView.swift in Sources */,
 				07A7E8836C40607BE5269FDC /* RoutinesView.swift in Sources */,
 				C0693EF5B469049488150EF7 /* SettingsView.swift in Sources */,
 				7139E6F4BD328D2CA437529C /* SystemSurfaces.swift in Sources */,
 				57732B945E2B992021242CC4 /* TodayView.swift in Sources */,
+				7A8C65C70EE06134C3D28E08 /* Vape.swift in Sources */,
+				17F5F8A8E49B19831515FDBB /* VapeLogger.swift in Sources */,
 				22DF4C2E04EF11732620DBF3 /* WidgetSnapshot.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -541,12 +612,15 @@
 				F6A0CFD3CB35005B6C4CBAB7 /* AppEnvironment.swift in Sources */,
 				1B031C6CEC53C383B1470494 /* AppLock.swift in Sources */,
 				0FCDD8C8B3880276D6788418 /* Backup.swift in Sources */,
+				F1B84CF90CBE9F206B3CA2FE /* BodyProfileView.swift in Sources */,
+				8E5008B4AF793A015FFC1CDF /* CartsView.swift in Sources */,
 				EE57818CB19E202C4B66F94B /* Catalog.swift in Sources */,
 				EB5E185AB8EC057ECB30C3A2 /* DoseApp.swift in Sources */,
 				A180DA348A6F4521DDB02FCD /* DoseChart.swift in Sources */,
 				C413F076C376CA3B5B644520 /* DoseCurve.swift in Sources */,
 				838B5D486ED94A20495D81DF /* Effect.swift in Sources */,
 				9B2FADB4C8B3BA0D57E74D82 /* Format.swift in Sources */,
+				9E47FE10AED84B4231BBEAB5 /* HealthSync.swift in Sources */,
 				73E35EB1A0DADA4FC19B471E /* Interactions.swift in Sources */,
 				AC5B5AFFC85A645AAF69025F /* LibraryView.swift in Sources */,
 				7D20196D0B6E62A7564308F5 /* MacCapture.swift in Sources */,
@@ -554,12 +628,18 @@
 				F8EC0A6AD39B11881AFFE815 /* Notifications.swift in Sources */,
 				97BCC5ECEAC181532F04DFD3 /* PK.swift in Sources */,
 				75521E96DB4E98B2DB83372B /* Palette.swift in Sources */,
+				E552AAB34D855814E1F7295D /* PenHitActivityIntent.swift in Sources */,
+				067FF0928F4739F52A5297DA /* PenIntents.swift in Sources */,
+				0E3A1121346CF20C94FFCF1F /* PenLoggerView.swift in Sources */,
+				547E041F808BE0AC2D05B442 /* Personal.swift in Sources */,
 				08B9D4104A54CDC2311BC761 /* QuickLogView.swift in Sources */,
 				4EA968B5481D556906C29477 /* RootView.swift in Sources */,
 				99BE5F0765525C06C96F267B /* RoutinesView.swift in Sources */,
 				6F5652DBEFAC03D7CCB17492 /* SettingsView.swift in Sources */,
 				1A2D58B386B075F4BC346A05 /* SystemSurfaces.swift in Sources */,
 				C4F5BC29A3D0FC9405EF018A /* TodayView.swift in Sources */,
+				21DBB1FAD0CFE142082C2DD7 /* Vape.swift in Sources */,
+				66856FEC3535F51608AC4B2B /* VapeLogger.swift in Sources */,
 				A1F55DA27B37617203B74FA1 /* WidgetSnapshot.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -709,12 +789,13 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_ENTITLEMENTS = "Config/Dose-iOS.entitlements";
+				CODE_SIGN_ENTITLEMENTS = "$(DOSE_IOS_ENTITLEMENTS)";
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Config/Dose-iOS-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Dose;
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Dose uses Face ID to unlock your dose log.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Dose reads your weight, height, biological sex, and date of birth to personalize alcohol, caffeine, and other dose estimates. Nothing leaves your device.";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UIStatusBarStyle = UIStatusBarStyleLightContent;
@@ -767,6 +848,7 @@
 				PRODUCT_NAME = DoseWidgets;
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) WIDGET_EXTENSION";
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
@@ -788,6 +870,7 @@
 				PRODUCT_NAME = DoseWidgets;
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) WIDGET_EXTENSION";
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
@@ -796,12 +879,13 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_ENTITLEMENTS = "Config/Dose-iOS.entitlements";
+				CODE_SIGN_ENTITLEMENTS = "$(DOSE_IOS_ENTITLEMENTS)";
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Config/Dose-iOS-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Dose;
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Dose uses Face ID to unlock your dose log.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Dose reads your weight, height, biological sex, and date of birth to personalize alcohol, caffeine, and other dose estimates. Nothing leaves your device.";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UIStatusBarStyle = UIStatusBarStyleLightContent;

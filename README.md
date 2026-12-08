@@ -15,6 +15,9 @@ Everything stays on the device. Dose has no account, no server, and no analytics
 - **Live Activities, Dynamic Island, and Home Screen widgets** show the current amount, the phase, and when the dose wears off.
 - **Catalog of 1,688 substances, 37 products, and 95 interaction rules.** Dose warns when the doses you have active form a risky combination.
 - **Local storage with SwiftData.** You can export a JSON backup, optionally encrypted with AES-256-GCM using a key derived from your password with PBKDF2. Face ID lock is optional.
+- **Weed pen tracking.** Log a Light, Normal, or Heavy puff, time a draw by holding a button, or backfill a session. Save carts with size, THC %, and oil type; a default cart works with no setup. When you mark a cart empty, Dose divides its THC by your logged puffs to calibrate your mg per puff. THC in body shows as a range, not a precise number.
+- **Log without unlocking.** The Log Weed Pen Hit shortcut works with an NFC tag automation or the Action Button, and the pen Live Activity has a +1 button on the Lock Screen and in the Dynamic Island.
+- **Optional body profile.** Weight, height, sex, and birth year, entered by hand or read from Apple Health. Alcohol uses the Watson body-water formula (Widmark when fields are missing), caffeine uses mg/kg zones and your metabolism speed, and each substance has a Low, Normal, or High tolerance. Changes recalculate curves; logged amounts never change.
 - **Native macOS app** built from the same code.
 
 ## Requirements
@@ -44,6 +47,8 @@ Everything stays on the device. Dose has no account, no server, and no analytics
    ```
 
    `Config/Local.xcconfig` is gitignored. The prefix sets the bundle IDs of the app, the widget extension, and the shared app group. A free Apple ID (Personal Team) works. Apps signed with a free account expire after 7 days.
+
+   Apple Health sync needs the HealthKit capability, which Xcode adds to your App ID when it signs. If your team cannot sign HealthKit, add `DOSE_IOS_ENTITLEMENTS = Config/Dose-iOS-NoHealth.entitlements` to `Config/Local.xcconfig`. The body profile still works by hand.
 
 3. Select the **Dose** scheme for iPhone or iPad, or **DoseMac** for the Mac, and run.
 
@@ -77,10 +82,11 @@ python3 -I Tools/build_catalog.py /path/to/piru Dose/Resources/catalog.json
 | `Dose/Engine` | PK model, effect curves, interaction checks |
 | `Dose/Catalog` | Catalog loading and search |
 | `Dose/Model` | SwiftData models and backup |
-| `Dose/UI` | Today, Log dose, Routines, Library, Settings |
+| `Dose/UI` | Today, Log dose, Weed pen, Routines, Library, Settings, Body & tolerance |
+| `Dose/Intents` | App Intents and Shortcuts (Log Weed Pen Hit) |
 | `DoseWidgets` | Live Activity, Dynamic Island, Home Screen widget |
 | `Shared` | Code shared by the app and the widget extension |
-| `DoseTests` | Swift Testing suite for the engine, catalog, interactions, and backup |
+| `DoseTests` | Swift Testing suite for the engine, catalog, interactions, backup, body profile, and weed pen |
 
 ## License and attribution
 

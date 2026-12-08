@@ -46,6 +46,7 @@ struct ReleaseProfile: Hashable {
     var halfLifeMin: Double
     var defaultTmaxMin: Double
     var approximate: Bool
+    var eliminationPerMin: Double? = nil
 
     var ke: Double { log(2) / halfLifeMin }
 
@@ -55,7 +56,16 @@ struct ReleaseProfile: Hashable {
     }
 
     func amount(dose: Double, minutes t: Double, extraLag: Double = 0) -> Double {
-        inputs.indices.reduce(0) { $0 + component(at: $1, dose: dose, minutes: t, extraLag: extraLag) }
+        if let k0 = eliminationPerMin {
+            let elapsed = t - extraLag
+            guard elapsed > 0 else { return 0 }
+            let absorbed = inputs.reduce(0.0) { acc, input in
+                let tau = elapsed - input.lagMin
+                return tau > 0 ? acc + dose * input.fraction * (1 - exp(-ka(for: input) * tau)) : acc
+            }
+            return max(absorbed - k0 * elapsed, 0)
+        }
+        return inputs.indices.reduce(0) { $0 + component(at: $1, dose: dose, minutes: t, extraLag: extraLag) }
     }
 
     func component(at i: Int, dose: Double, minutes t: Double, extraLag: Double = 0) -> Double {

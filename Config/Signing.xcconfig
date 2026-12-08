@@ -1,0 +1,8 @@
+// Signing defaults for anyone building Dose.
+// To sign with your own Apple ID, copy Local.xcconfig.example to Local.xcconfig
+// in this folder and set your team and bundle ID prefix. Local.xcconfig is gitignored.
+
+DEVELOPMENT_TEAM =
+DOSE_BUNDLE_ID_PREFIX = com.doseapp
+
+#include? "Local.xcconfig"

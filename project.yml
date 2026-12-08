@@ -1,0 +1,131 @@
+name: Dose
+options:
+  deploymentTarget:
+    iOS: "26.2"
+    macOS: "26.2"
+  createIntermediateGroups: true
+  developmentLanguage: en
+configFiles:
+  Debug: Config/Signing.xcconfig
+  Release: Config/Signing.xcconfig
+settings:
+  base:
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: minimal
+    SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "2"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    DEAD_CODE_STRIPPING: YES
+targets:
+  Dose:
+    type: application
+    platform: iOS
+    sources:
+      - path: Dose
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(DOSE_BUNDLE_ID_PREFIX).dose
+        PRODUCT_NAME: Dose
+        PRODUCT_MODULE_NAME: Dose
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_ENTITLEMENTS: Config/Dose-iOS.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_KEY_CFBundleDisplayName: Dose
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIStatusBarStyle: UIStatusBarStyleLightContent
+        INFOPLIST_KEY_UIUserInterfaceStyle: Dark
+        INFOPLIST_KEY_NSFaceIDUsageDescription: Dose uses Face ID to unlock your dose log.
+        INFOPLIST_KEY_NSSupportsLiveActivities: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        GENERATE_INFOPLIST_FILE: YES
+    info:
+      path: Config/Dose-iOS-Info.plist
+      properties:
+        DoseAppGroup: group.$(DOSE_BUNDLE_ID_PREFIX).dose
+        BGTaskSchedulerPermittedIdentifiers: [$(PRODUCT_BUNDLE_IDENTIFIER).refresh]
+        UIBackgroundModes: [fetch]
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+    dependencies:
+      - target: DoseWidgets
+        embed: true
+  DoseMac:
+    type: application
+    platform: macOS
+    sources:
+      - path: Dose
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(DOSE_BUNDLE_ID_PREFIX).dose
+        PRODUCT_NAME: Dose
+        PRODUCT_MODULE_NAME: Dose
+        CODE_SIGN_ENTITLEMENTS: Config/Dose-macOS.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_KEY_CFBundleDisplayName: Dose
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.medical
+        INFOPLIST_KEY_NSHumanReadableCopyright: "GPL-3.0. Substance data from the Piru project."
+        GENERATE_INFOPLIST_FILE: YES
+        ENABLE_HARDENED_RUNTIME: YES
+  DoseWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: DoseWidgets
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(DOSE_BUNDLE_ID_PREFIX).dose.widgets
+        PRODUCT_NAME: DoseWidgets
+        CODE_SIGN_ENTITLEMENTS: Config/DoseWidgets.entitlements
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Dose
+        INFOPLIST_KEY_NSHumanReadableCopyright: "GPL-3.0"
+        SKIP_INSTALL: YES
+    info:
+      path: DoseWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: Dose
+        DoseAppGroup: group.$(DOSE_BUNDLE_ID_PREFIX).dose
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+  DoseTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: DoseTests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(DOSE_BUNDLE_ID_PREFIX).dose.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Dose.app/Contents/MacOS/Dose"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+    dependencies:
+      - target: DoseMac
+schemes:
+  Dose:
+    build:
+      targets:
+        Dose: all
+        DoseWidgets: all
+    run:
+      config: Debug
+    archive:
+      config: Release
+  DoseMac:
+    build:
+      targets:
+        DoseMac: all
+        DoseTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - DoseTests

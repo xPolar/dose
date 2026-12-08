@@ -1,0 +1,294 @@
+{
+  "_comment": "Dose-authored release-form axis. Piru's release-families.json tags brands IR/XR for identity only and never lets a logged dose pick a form. This file groups the products a person actually chooses between into families with an explicit form selector, and adds the few release profiles Piru does not carry, each with its label source. Every other release profile, duration envelope, effect course and strength list comes from Piru's curated data unchanged.",
+  "families": [
+    {
+      "name": "Adderall",
+      "parent": "Amphetamine",
+      "forms": [
+        {
+          "code": "IR",
+          "product": "Adderall"
+        },
+        {
+          "code": "XR",
+          "product": "Adderall XR"
+        }
+      ]
+    },
+    {
+      "name": "Amphetamine",
+      "parent": "Amphetamine",
+      "forms": [
+        {
+          "code": "IR",
+          "product": "Adderall"
+        },
+        {
+          "code": "XR",
+          "product": "Adderall XR"
+        },
+        {
+          "code": "Triple",
+          "product": "Mydayis"
+        }
+      ]
+    },
+    {
+      "name": "Dexedrine",
+      "parent": "Amphetamine",
+      "forms": [
+        {
+          "code": "IR",
+          "product": "Dexedrine"
+        },
+        {
+          "code": "Spansule",
+          "product": "Dexedrine Spansule"
+        }
+      ]
+    },
+    {
+      "name": "Mydayis",
+      "parent": "Amphetamine",
+      "forms": [
+        {
+          "code": "XR",
+          "product": "Mydayis"
+        }
+      ]
+    },
+    {
+      "name": "Vyvanse",
+      "parent": "Lisdexamfetamine",
+      "forms": [
+        {
+          "code": "Prodrug",
+          "product": "Vyvanse"
+        }
+      ]
+    },
+    {
+      "name": "Lisdexamfetamine",
+      "parent": "Lisdexamfetamine",
+      "forms": [
+        {
+          "code": "Prodrug",
+          "product": "Vyvanse"
+        }
+      ]
+    },
+    {
+      "name": "Ritalin",
+      "parent": "Methylphenidate",
+      "forms": [
+        {
+          "code": "IR",
+          "product": "Ritalin"
+        },
+        {
+          "code": "SR",
+          "product": "Ritalin SR"
+        },
+        {
+          "code": "LA",
+          "product": "Ritalin LA"
+        }
+      ]
+    },
+    {
+      "name": "Methylphenidate",
+      "parent": "Methylphenidate",
+      "forms": [
+        {
+          "code": "IR",
+          "product": "Ritalin"
+        },
+        {
+          "code": "LA",
+          "product": "Ritalin LA"
+        },
+        {
+          "code": "CD",
+          "product": "Metadate CD"
+        },
+        {
+          "code": "OROS",
+          "product": "Concerta"
+        }
+      ]
+    },
+    {
+      "name": "Concerta",
+      "parent": "Methylphenidate",
+      "forms": [
+        {
+          "code": "OROS",
+          "product": "Concerta"
+        }
+      ]
+    },
+    {
+      "name": "Focalin",
+      "parent": "Methylphenidate",
+      "forms": [
+        {
+          "code": "IR",
+          "product": "Focalin"
+        },
+        {
+          "code": "XR",
+          "product": "Focalin XR"
+        }
+      ]
+    },
+    {
+      "name": "Metadate CD",
+      "parent": "Methylphenidate",
+      "forms": [
+        {
+          "code": "CD",
+          "product": "Metadate CD"
+        }
+      ]
+    },
+    {
+      "name": "Equasym XL",
+      "parent": "Methylphenidate",
+      "forms": [
+        {
+          "code": "XL",
+          "product": "Equasym XL"
+        }
+      ]
+    },
+    {
+      "name": "Medikinet",
+      "parent": "Methylphenidate",
+      "forms": [
+        {
+          "code": "IR",
+          "product": "Medikinet"
+        },
+        {
+          "code": "XL",
+          "product": "Medikinet XL"
+        }
+      ]
+    },
+    {
+      "name": "Azstarys",
+      "parent": "Methylphenidate",
+      "forms": [
+        {
+          "code": "Prodrug",
+          "product": "Azstarys"
+        }
+      ]
+    },
+    {
+      "name": "Jornay PM",
+      "parent": "Methylphenidate",
+      "forms": [
+        {
+          "code": "DR/ER",
+          "product": "Jornay PM"
+        }
+      ]
+    },
+    {
+      "name": "Wellbutrin",
+      "parent": "Bupropion",
+      "forms": [
+        {
+          "code": "IR",
+          "product": "Wellbutrin"
+        },
+        {
+          "code": "SR",
+          "product": "Wellbutrin SR"
+        },
+        {
+          "code": "XL",
+          "product": "Wellbutrin XL"
+        }
+      ]
+    },
+    {
+      "name": "Xanax",
+      "parent": "Alprazolam",
+      "forms": [
+        {
+          "code": "IR",
+          "product": "Xanax"
+        },
+        {
+          "code": "XR",
+          "product": "Xanax XR"
+        }
+      ]
+    }
+  ],
+  "products": [
+    {
+      "product": "Xanax",
+      "parent": "Alprazolam",
+      "release": "IR",
+      "form": "tablet",
+      "strengths_mg": [
+        0.25,
+        0.5,
+        1,
+        2
+      ]
+    },
+    {
+      "product": "Xanax XR",
+      "parent": "Alprazolam",
+      "release": "XR",
+      "form": "tablet",
+      "strengths_mg": [
+        0.5,
+        1,
+        2,
+        3
+      ],
+      "inputs": [
+        {
+          "fraction": 1,
+          "kind": "first_order",
+          "lag_min": 0,
+          "tmax_min": 600
+        }
+      ],
+      "source": "XANAX XR label 12.3, DailyMed setid c8990714-c2f5-4b0c-9f1c-91d77156d962: 'peak plasma concentration of alprazolam (Cmax) occurs in about 10 hours postdose' (read 2026-12-07)"
+    },
+    {
+      "product": "Dexedrine Spansule",
+      "parent": "Amphetamine",
+      "release": "XR",
+      "inputs": [
+        {
+          "fraction": 1,
+          "kind": "first_order",
+          "lag_min": 0,
+          "tmax_min": 480
+        }
+      ],
+      "source": "DEXEDRINE label, FDA 017078s059: 'Following administration of one 15-mg sustained-release capsule, maximal dextroamphetamine plasma concentrations were obtained approximately 8 hours after dosing' (read 2026-12-07)"
+    },
+    {
+      "product": "Vyvanse",
+      "parent": "Lisdexamfetamine",
+      "release": "IR",
+      "inputs": [
+        {
+          "fraction": 1,
+          "kind": "first_order",
+          "lag_min": 0,
+          "tmax_min": 228
+        }
+      ],
+      "source": "Piru food-effects.json: Vyvanse label 12.3, dextroamphetamine fasted Tmax 228 min (DailyMed 704e4378-ca83-445c-8b45-3cfa51c1ecad)"
+    }
+  ]
+}

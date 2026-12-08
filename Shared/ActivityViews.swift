@@ -1,0 +1,262 @@
+#if os(iOS)
+import SwiftUI
+
+struct CurvePath: Shape {
+    let values: [Double]
+    var closed = false
+
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        guard values.count > 1 else { return p }
+        let pts = values.enumerated().map { i, v in
+            CGPoint(x: rect.minX + rect.width * CGFloat(i) / CGFloat(values.count - 1), y: rect.maxY - rect.height * CGFloat(min(max(v, 0), 1)))
+        }
+        p.move(to: pts[0])
+        for i in 1..<pts.count {
+            let a = pts[i - 1]
+            let b = pts[i]
+            let mid = CGPoint(x: (a.x + b.x) / 2, y: (a.y + b.y) / 2)
+            p.addQuadCurve(to: mid, control: a)
+            if i == pts.count - 1 { p.addQuadCurve(to: b, control: b) }
+        }
+        if closed {
+            p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+            p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+            p.closeSubpath()
+        }
+        return p
+    }
+}
+
+struct ActivityCurve: View {
+    let values: [Double]
+    let start: Date
+    let end: Date
+    let now: Date
+    var color: Color = Palette.effect
+    var lineWidth: CGFloat = 2.2
+
+    var body: some View {
+        GeometryReader { geo in
+            let span = max(end.timeIntervalSince(start), 1)
+            let f = CGFloat(min(max(now.timeIntervalSince(start) / span, 0), 1))
+            let x = geo.size.width * f
+            let idx = Double(values.count - 1) * Double(f)
+            let lo = Int(idx)
+            let hi = min(lo + 1, values.count - 1)
+            let v = values.isEmpty ? 0 : values[lo] + (values[hi] - values[lo]) * (idx - Double(lo))
+            ZStack(alignment: .topLeading) {
+                Rectangle().fill(Color.white.opacity(0.07)).frame(height: 1).offset(y: geo.size.height - 0.5)
+                CurvePath(values: values, closed: true)
+                    .fill(LinearGradient(colors: [color.opacity(0.34), color.opacity(0.02)], startPoint: .top, endPoint: .bottom))
+                CurvePath(values: values, closed: true)
+                    .fill(Color.white.opacity(0.10))
+                    .mask(alignment: .leading) { Rectangle().frame(width: x) }
+                CurvePath(values: values)
+                    .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round))
+                    .shadow(color: color.opacity(0.55), radius: 4)
+                RoundedRectangle(cornerRadius: 1.5)
+                    .fill(Color.white)
+                    .frame(width: 3, height: geo.size.height + 6)
+                    .shadow(color: .white.opacity(0.7), radius: 3)
+                    .offset(x: x - 1.5, y: -3)
+                Circle()
+                    .fill(Color.white)
+                    .frame(width: 8, height: 8)
+                    .overlay(Circle().strokeBorder(color, lineWidth: 2))
+                    .offset(x: x - 4, y: geo.size.height * (1 - CGFloat(v)) - 4)
+            }
+        }
+    }
+}
+
+struct ElapsedRing: View {
+    let start: Date
+    let end: Date
+    let color: Color
+    var size: CGFloat = 26
+    var now: Date = .now
+
+    var body: some View {
+        let f = min(max(now.timeIntervalSince(start) / max(end.timeIntervalSince(start), 60), 0), 1)
+        ZStack {
+            Circle().stroke(color.opacity(0.22), lineWidth: size > 20 ? 3.5 : 2.5)
+            Circle()
+                .trim(from: 0, to: f)
+                .stroke(color, style: StrokeStyle(lineWidth: size > 20 ? 3.5 : 2.5, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+        }
+        .frame(width: size, height: size)
+    }
+}
+
+struct MilestoneLabel: View {
+    let state: DoseActivityAttributes.ContentState
+    var alignment: HorizontalAlignment = .trailing
+
+    var body: some View {
+        HStack(spacing: 8) {
+            VStack(alignment: alignment, spacing: 1) {
+                Text(state.nextLabel).font(.system(size: 12)).foregroundStyle(Palette.secondary)
+                if let next = state.nextAt {
+                    Text(next, format: .dateTime.hour().minute()).font(.mono(16, .semibold)).foregroundStyle(.white)
+                }
+            }
+            Image(systemName: state.nextIcon)
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(Palette.phase(state.phase))
+                .symbolRenderingMode(.hierarchical)
+        }
+    }
+}
+
+struct ElapsedLabel: View {
+    let attributes: DoseActivityAttributes
+    let state: DoseActivityAttributes.ContentState
+    var now: Date = .now
+
+    var body: some View {
+        HStack(spacing: 9) {
+            ElapsedRing(start: attributes.takenAt, end: state.endAt, color: Palette.phase(state.phase), now: now)
+            VStack(alignment: .leading, spacing: 1) {
+                Text("Elapsed").font(.system(size: 12)).foregroundStyle(Palette.secondary)
+                Text(ActivityFormat.elapsed(now.timeIntervalSince(attributes.takenAt))).font(.mono(16, .semibold)).foregroundStyle(.white).lineLimit(1)
+            }
+        }
+    }
+}
+
+struct ActivityHeader: View {
+    let attributes: DoseActivityAttributes
+    let state: DoseActivityAttributes.ContentState
+
+    var body: some View {
+        HStack(spacing: 7) {
+            Text(attributes.title).font(.system(size: 14, weight: .semibold)).foregroundStyle(.white).lineLimit(1)
+            ReleaseBadge(code: attributes.code, compact: true)
+            Text(attributes.doseLabel).font(.mono(12)).foregroundStyle(Palette.secondary)
+            Spacer(minLength: 6)
+            HStack(alignment: .lastTextBaseline, spacing: 2) {
+                Text(ActivityFormat.mg(state.mgInBody)).font(.mono(14, .semibold)).foregroundStyle(.white)
+                Text("mg").font(.mono(10)).foregroundStyle(Palette.secondary)
+            }
+            HStack(spacing: 4) {
+                Circle().fill(Palette.phase(state.phase)).frame(width: 6, height: 6)
+                Text(state.phaseLabel.uppercased()).font(.mono(10, .semibold)).foregroundStyle(Palette.phase(state.phase)).lineLimit(1)
+            }
+        }
+    }
+}
+
+struct DoseLockScreenView: View {
+    let attributes: DoseActivityAttributes
+    let state: DoseActivityAttributes.ContentState
+    var now: Date = .now
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            ActivityHeader(attributes: attributes, state: state)
+            ActivityCurve(values: state.curve, start: state.curveStart, end: state.curveEnd, now: now)
+                .frame(height: 66)
+                .padding(.top, 4)
+            HStack {
+                ElapsedLabel(attributes: attributes, state: state, now: now)
+                Spacer()
+                MilestoneLabel(state: state)
+            }
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 16)
+    }
+}
+
+struct DoseIslandExpandedBottom: View {
+    let attributes: DoseActivityAttributes
+    let state: DoseActivityAttributes.ContentState
+    var now: Date = .now
+
+    var body: some View {
+        VStack(spacing: 8) {
+            ActivityCurve(values: state.curve, start: state.curveStart, end: state.curveEnd, now: now)
+                .frame(height: 52)
+            ActivityHeader(attributes: attributes, state: state)
+        }
+        .padding(.horizontal, 6)
+        .padding(.top, 4)
+    }
+}
+
+enum ActivityFormat {
+    static func mg(_ v: Double) -> String {
+        v >= 100 ? String(format: "%.0f", v) : v >= 10 ? String(format: "%.1f", v) : String(format: "%.2f", v)
+    }
+
+    static func elapsed(_ s: TimeInterval) -> String {
+        let m = max(Int(s / 60), 0)
+        return m >= 60 ? "\(m / 60)h \(m % 60)m" : "\(m)m"
+    }
+
+    static func icon(for nextLabel: String) -> String {
+        switch nextLabel {
+        case "Coming up": "sunrise.fill"
+        case "Peak": "sun.max.fill"
+        case "Wears off": "sunset.fill"
+        case "Clear": "moon.fill"
+        default: "moon.zzz.fill"
+        }
+    }
+}
+
+struct ActivityPreviewBoard: View {
+    let attributes: DoseActivityAttributes
+    let state: DoseActivityAttributes.ContentState
+    let now: Date
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            Text("LOCK SCREEN").font(.mono(10, .semibold)).foregroundStyle(Palette.tertiary)
+            DoseLockScreenView(attributes: attributes, state: state, now: now)
+                .background(Color.black, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            Text("DYNAMIC ISLAND · EXPANDED").font(.mono(10, .semibold)).foregroundStyle(Palette.tertiary)
+            VStack(spacing: 6) {
+                HStack {
+                    ElapsedLabel(attributes: attributes, state: state, now: now)
+                    Spacer()
+                    MilestoneLabel(state: state)
+                }
+                DoseIslandExpandedBottom(attributes: attributes, state: state, now: now)
+            }
+            .padding(.horizontal, 18)
+            .padding(.vertical, 16)
+            .background(Color.black, in: RoundedRectangle(cornerRadius: 44, style: .continuous))
+            Text("DYNAMIC ISLAND · COMPACT").font(.mono(10, .semibold)).foregroundStyle(Palette.tertiary)
+            HStack {
+                HStack(spacing: 5) {
+                    ElapsedRing(start: attributes.takenAt, end: state.endAt, color: Palette.phase(state.phase), size: 18, now: now)
+                    Text(attributes.code.isEmpty ? "IR" : attributes.code).font(.mono(12, .semibold)).foregroundStyle(Palette.release(attributes.code))
+                }
+                Spacer()
+                CompactTrailing(state: state)
+            }
+            .padding(.horizontal, 14)
+            .frame(width: 250, height: 37)
+            .background(Color.black, in: Capsule())
+            .frame(maxWidth: .infinity)
+        }
+        .padding(20)
+    }
+}
+
+struct CompactTrailing: View {
+    let state: DoseActivityAttributes.ContentState
+
+    var body: some View {
+        HStack(spacing: 4) {
+            if let next = state.nextAt {
+                Text(next, format: .dateTime.hour().minute()).font(.mono(12, .medium)).foregroundStyle(.white)
+            }
+            Image(systemName: state.nextIcon).font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.phase(state.phase))
+        }
+    }
+}
+#endif
